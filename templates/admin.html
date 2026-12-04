@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Leads & Logs</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1100px; margin: 30px auto; padding: 0 16px; background: #f5f7fb; color: #1f2937; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; font-size: 14px; }
+    th { background: #f1f5f9; }
+    a { color: #2563eb; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h2>Admin Dashboard (Total Leads: {{ total_leads }})</h2>
+    <a href="/">← Back to Assistant</a>
+  </div>
+
+  <div class="card">
+    <h3>Captured Leads</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Interest</th>
+          <th>Message</th>
+          <th>Automation Status</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in leads %}
+          <tr>
+            <td>{{ lead.id }}</td>
+            <td>{{ lead.name }}</td>
+            <td>{{ lead.email }}</td>
+            <td>{{ lead.phone or "-" }}</td>
+            <td>{{ lead.interest or "-" }}</td>
+            <td>{{ lead.message or "-" }}</td>
+            <td>{{ lead.automation_status or "-" }}</td>
+            <td>{{ lead.created_at }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No leads captured yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Recent Chat Logs</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User Message</th>
+          <th>Assistant Reply</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chat in chats %}
+          <tr>
+            <td>{{ chat.id }}</td>
+            <td>{{ chat.user_message }}</td>
+            <td>{{ chat.bot_reply }}</td>
+            <td>{{ chat.created_at }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">No chat logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

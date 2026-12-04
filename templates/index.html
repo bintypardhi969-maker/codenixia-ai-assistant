@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Business Automation Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #090e1a;
+      color: #f8fafc;
+      padding: 20px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      background: #121b30; border: 1px solid #263659;
+      border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
+    }
+    .top h1 { font-size: 20px; color: #38bdf8; }
+    .top p { font-size: 13px; color: #94a3b8; margin-top: 3px; }
+    .admin-btn {
+      background: #7c3aed; color: #ffffff; text-decoration: none;
+      padding: 9px 14px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 11px; border-radius: 8px;
+      border: 1px solid #263659; background: #121b30;
+      color: #cbd5e1; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(90deg, #0284c7, #06b6d4);
+      color: #ffffff; border-color: transparent;
+    }
+    .card {
+      background: #121b30; border: 1px solid #263659;
+      border-radius: 12px; padding: 18px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: #1b2844; color: #e0f2fe; border: 1px solid #38bdf8;
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+    }
+    #chatBox {
+      height: 320px; overflow-y: auto; background: #070b14;
+      border: 1px solid #233252; border-radius: 8px; padding: 12px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      padding: 9px 13px; border-radius: 8px; margin-bottom: 8px;
+      line-height: 1.45; white-space: pre-wrap; font-size: 14px;
+    }
+    .user-msg { background: #1d4ed8; color: #ffffff; }
+    .bot-msg {
+      background: #1a253b; color: #f8fafc;
+      border-left: 3px solid #22d3ee;
+    }
+    .row { display: flex; gap: 10px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #334155; background: #070b14;
+      color: #ffffff; font-size: 14px; font-family: inherit;
+    }
+    button.action {
+      background: linear-gradient(90deg, #0284c7, #06b6d4);
+      color: #ffffff; border: none; border-radius: 8px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block; margin-bottom: 5px; font-size: 13px; color: #cbd5e1;
+    }
+    textarea { min-height: 85px; }
+    .flash {
+      background: #064e3b; border: 1px solid #10b981; color: #d1fae5;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>AI Business Automation Assistant</h1>
+        <p>Assistant Chat • Lead Capture • Automated Workflow • Admin View</p>
+      </div>
+      <a class="admin-btn" href="/admin">Admin Dashboard</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}
+          <div class="flash">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tChat">1. AI Assistant Chat</button>
+      <button type="button" class="tab" id="tLead">2. Lead Capture &amp; Workflow</button>
+    </div>
+
+    <div class="card">
+      <div id="pChat" class="panel active">
+        <div class="chips">
+          <button type="button" class="chip" data-q="What business automation workflows do you offer?">Automation Workflows</button>
+          <button type="button" class="chip" data-q="What courses and training programs are available?">Courses &amp; Programs</button>
+          <button type="button" class="chip" data-q="How does lead capture and follow-up automation work?">Lead Workflow</button>
+        </div>
+
+        <div id="chatBox">
+          <div class="msg bot-msg"><b>Assistant:</b> Hello! Ask me anything about courses, business automation, workflows, or general topics.</div>
+        </div>
+
+        <div class="row">
+          <input type="text" id="chatInput" placeholder="Ask your question..." />
+          <button type="button" class="action" id="sendBtn">Send</button>
+        </div>
+      </div>
+
+      <div id="pLead" class="panel">
+        <form action="/submit-lead" method="POST">
+          <div class="field">
+            <label>Name *</label>
+            <input type="text" name="name" placeholder="Your full name" required />
+          </div>
+          <div class="field">
+            <label>Email *</label>
+            <input type="email" name="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input type="text" name="phone" placeholder="+91 9876543210" />
+          </div>
+          <div class="field">
+            <label>Interest / Service</label>
+            <select name="interest">
+              <option value="AI Automation">AI Automation</option>
+              <option value="Training Courses">Training Courses</option>
+              <option value="Workflow Setup">Workflow Setup</option>
+              <option value="Consultation">Consultation</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Requirement / Message</label>
+            <textarea name="requirement" placeholder="Describe your requirement or workflow need..."></textarea>
+          </div>
+          <button type="submit" class="action" style="width:100%;">Submit &amp; Trigger Workflow</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tChat = document.getElementById('tChat');
+      var tLead = document.getElementById('tLead');
+      var pChat = document.getElementById('pChat');
+      var pLead = document.getElementById('pLead');
+      var chatInput = document.getElementById('chatInput');
+      var sendBtn = document.getElementById('sendBtn');
+      var chatBox = document.getElementById('chatBox');
+
+      function openTab(name) {
+        var isChat = (name === 'chat');
+        pChat.className = isChat ? 'panel active' : 'panel';
+        pLead.className = !isChat ? 'panel active' : 'panel';
+        tChat.className = isChat ? 'tab active' : 'tab';
+        tLead.className = !isChat ? 'tab active' : 'tab';
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      async function sendChat(customText) {
+        var text = (typeof customText === 'string' ? customText : chatInput.value).trim();
+        if (!text) return;
+
+        chatBox.innerHTML += '<div class="msg user-msg"><b>You:</b> ' + esc(text) + '</div>';
+        if (typeof customText !== 'string') {
+          chatInput.value = '';
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        var waitId = 'w' + Date.now();
+        chatBox.innerHTML += '<div id="' + waitId + '" class="msg bot-msg"><b>Assistant:</b> Thinking...</div>';
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+          var r = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+          });
+          var d = await r.json();
+          var w = document.getElementById(waitId);
+          if (w) w.remove();
+          var ans = d.reply || d.error || 'No reply';
+          chatBox.innerHTML += '<div class="msg bot-msg"><b>Assistant:</b> ' + esc(ans) + '</div>';
+        } catch (err) {
+          var w2 = document.getElementById(waitId);
+          if (w2) w2.remove();
+          chatBox.innerHTML += '<div class="msg bot-msg"><b>Error:</b> ' + esc(err.message || 'Request failed') + '</div>';
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      tChat.addEventListener('click', function () { openTab('chat'); });
+      tLead.addEventListener('click', function () { openTab('lead'); });
+      sendBtn.addEventListener('click', function () { sendChat(); });
+
+      chatInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendChat();
+        }
+      });
+
+      var chips = document.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].addEventListener('click', function () {
+          var q = this.getAttribute('data-q') || '';
+          sendChat(q);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
